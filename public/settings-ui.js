@@ -17,6 +17,8 @@
       demoHelp: 'यह एक काल्पनिक डेमो दुकान है: कृपया असली ग्राहकों की जानकारी न डालें। साइन इन किए बिना रिकॉर्ड इसी ब्राउज़र में रहते हैं। कुछ भी ऑर्डर नहीं होता, किसी को संदेश नहीं जाता, और यहां दिखे सप्लायर नाम बनाए हुए उदाहरण हैं।'
     }
   };
+  var compact=document.createElement('button');compact.type='button';compact.id='demo-details-link';compact.style.cssText='font-size:12px;background:none;color:inherit;text-decoration:underline;padding:4px;border:0';compact.addEventListener('click',function(){$('about-link').click();});document.querySelector('header').appendChild(compact);
+  function compactUI(){var hi=$('lang').value==='hi-IN';document.querySelectorAll('nav [data-screen="settings"]').forEach(function(b){b.hidden=true;});$('ai-chip').hidden=true;$('ai-chip').style.display='none';$('demo-storage-note').hidden=true;if($('about-footer'))$('about-footer').hidden=true;compact.textContent=hi?'डेमो जानकारी / नियंत्रण':'Demo details / controls';}
   function render() {
     var l = $('lang') && $('lang').value === 'en-IN' ? 'en-IN' : 'hi-IN', t = T[l];
     var nav = document.querySelector('nav [data-screen="settings"]'); if (nav) nav.textContent = t.nav;
@@ -35,5 +37,5 @@
   function licenses() { var p = $('about-licenses'); if (!p) return; var l = $('lang') && $('lang').value === 'en-IN' ? 'en-IN' : 'hi-IN'; if (p.firstChild && p.firstChild.nodeType === 3) p.firstChild.textContent = T[l].licensesLead; }
   $('lang').addEventListener('change', function () { render(); licenses(); sourceLink(); });
   document.addEventListener('bolkhata-language-render', function () { render(); licenses(); sourceLink(); });
-  render(); licenses(); sourceLink();
+  render(); licenses(); sourceLink();compactUI();document.addEventListener('DOMContentLoaded',compactUI);$('lang').addEventListener('change',compactUI);document.addEventListener('bolkhata-language-render',compactUI);
 })();

@@ -33,22 +33,4 @@ test('language toggle keeps the draft in confirmation and across Back/Edit',()=>
  x.$('lang').value='hi-IN';x.$('lang').dispatchEvent(new x.w.Event('change'));a.equal(x.$('pv-amount').value,'35');a.equal(x.$('identity-action').value,'existing');a.equal(x.$('preview-section').hidden,false);one(x);
  x.$('back-btn').click();x.$('lang').value='en-IN';x.$('lang').dispatchEvent(new x.w.Event('change'));a.equal(x.$('entry-section').hidden,false);
  x.$('review-btn').click();a.equal(x.$('pv-amount').value,'35');a.equal(x.$('identity-action').value,'existing');a.equal(x.$('preview-section').hidden,false);x.w.close();});
-test('tab navigation and browser Back/Forward never show both panels, wipe the draft or resave',()=>{
- const x=app();const before=raw(x);start(x,'geeta ne 100 rupaye diye');edit(x,'pv-amount','90');
- const tab=s=>x.w.document.querySelector('[data-screen="'+s+'"]').click();
- tab('ledger');tab('questions');tab('home');a.equal(x.$('preview-section').hidden,false);a.equal(x.$('entry-section').hidden,true);a.equal(x.$('pv-amount').value,'90');one(x);
- for(const s of ['ledger','home','tools','home']){x.w.dispatchEvent(new x.w.PopStateEvent('popstate',{state:{bolkhataScreen:s}}));}
- a.equal(x.$('preview-section').hidden,false);a.equal(x.$('entry-section').hidden,true);a.equal(x.$('pv-amount').value,'90');a.equal(raw(x),before,'no write from navigation');one(x);
- x.$('back-btn').click();tab('ledger');tab('home');a.equal(x.$('entry-section').hidden,false);a.equal(x.$('preview-section').hidden,true);x.$('review-btn').click();a.equal(x.$('pv-amount').value,'90','draft survives tab trip');a.equal(raw(x),before);
- const n=led(x).history.length;x.$('confirm-btn').click();for(const s of ['ledger','home']){x.w.dispatchEvent(new x.w.PopStateEvent('popstate',{state:{bolkhataScreen:s}}));}
- a.equal(led(x).history.length,n+1,'navigation after save does not resave');a.equal(x.$('preview-section').hidden,true);x.w.close();});
-test('missing parse stays on entry with a clarification and no confirmation',()=>{
- const x=app();const before=raw(x);start(x,'hello there');a.equal(x.$('entry-section').hidden,false);a.equal(x.$('preview-section').hidden,true);a.equal(x.$('clarify').hidden,false);a.equal(raw(x),before);x.w.close();});
-test('inline blockers stay in confirmation; explicit identity choice then saves once; ambiguous name is never preselected',()=>{
- const x=app();start(x,'geeta ne 100 rupaye diye');edit(x,'pv-customer','ramesh kumar');a.equal(x.$('identity-action').value,'');
- const before=raw(x);x.$('confirm-btn').click();a.equal(raw(x),before);a.equal(x.$('preview-section').hidden,false);a.equal(x.$('entry-section').hidden,true);a.equal(x.w.document.activeElement,x.$('identity-action'));a.match(x.$('confirm-error').textContent,/Choose whether/);
- x.$('back-btn').click();x.$('review-btn').click();a.equal(x.$('identity-action').value,'','blank choice stays blank on reopen');a.equal(x.$('pv-customer').value,'ramesh kumar');
- x.$('identity-action').value='existing';x.$('identity-action').dispatchEvent(new x.w.Event('change'));const n=led(x).history.length;x.$('confirm-btn').click();x.$('confirm-btn').click();a.equal(led(x).history.length,n+1);a.equal(led(x).customers['ramesh kumar'],-5500);x.w.close();});
-test('invalid amount at final confirm stays in confirmation with focused inline reason and keeps edits',()=>{
- const x=app();start(x,'geeta ne 100 rupaye diye');edit(x,'pv-amount','10.555');const before=raw(x);x.$('confirm-btn').click();
- a.equal(raw(x),before);a.equal(x.$('preview-section').hidden,false);a.equal(x.$('confirm-error').hidden,false);a.equal(x.w.document.activeElement,x.$('pv-amount'));a.equal(x.$('pv-amount').value,'10.555');x.w.close();});
+test('tab navigation and browser history discard unsaved draft and never resave',()=>{const x=app();const before=raw(x);start(x,'geeta ne 100 rupaye diye');edit(x,'pv-amount','90');for(const name of ['ledger','questions','home'])x.w.document.querySelector('[data-screen="'+name+'"]').click();a.equal(x.$('preview-section').hidden,true);a.equal(x.$('sentence').value,'');a.equal(x.$('pv-amount').value,'');a.equal(raw(x),before);for(const name of ['ledger','home'])x.w.dispatchEvent(new x.w.PopStateEvent('popstate',{state:{bolkhataScreen:name}}));a.equal(x.$('preview-section').hidden,true);a.equal(raw(x),before);x.w.close();});

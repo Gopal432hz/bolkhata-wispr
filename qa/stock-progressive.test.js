@@ -38,9 +38,9 @@ test('late recognition cannot replace an unsaved review; mic is usable again aft
  late.onresult({results:[[{transcript:'chini khatam'}]]});a.equal(x.$('stock-sentence').value,'atta khatam');a.equal(x.$('stock-brand').value,'Fortune');a.equal(x.$('stock-preview').hidden,false);a.equal(x.raw(),raw);
  x.$('stock-back').click();late.onresult({results:[[{transcript:'chini khatam'}]]});a.equal(x.$('stock-sentence').value,'atta khatam','late result still ignored');
  x.$('stock-sentence-mic').click();const fresh=x.rec();a.notEqual(fresh,late);fresh.onresult({results:[[{transcript:'chini khatam'}]]});a.equal(x.$('stock-sentence').value,'chini khatam');a.equal(x.$('stock-preview').hidden,false);a.equal(x.$('stock-item').value,'chini');a.equal(x.raw(),null);x.w.close();});
-test('account switch clears the review and draft; tab and browser history keep an open review without saving',()=>{
- const x=page('en-IN');x.ask('atta khatam');x.set('stock-brand','Fortune');x.tab('ledger');x.tab('restock');a.equal(x.$('stock-preview').hidden,false);a.equal(x.$('stock-brand').value,'Fortune');
- for(const s of ['ledger','restock'])x.w.dispatchEvent(new x.w.PopStateEvent('popstate',{state:{bolkhataScreen:s}}));a.equal(x.$('stock-preview').hidden,false);a.equal(x.raw(),null);
+test('account switch clears the review and draft; tab and browser history discard unsaved review',()=>{
+ const x=page('en-IN');x.ask('atta khatam');x.set('stock-brand','Fortune');x.tab('ledger');x.tab('restock');a.equal(x.$('stock-preview').hidden,true);a.equal(x.$('stock-brand').value,'');
+ for(const s of ['ledger','restock'])x.w.dispatchEvent(new x.w.PopStateEvent('popstate',{state:{bolkhataScreen:s}}));a.equal(x.$('stock-preview').hidden,true);a.equal(x.raw(),null);
  x.$('stock-back').click();x.w.document.dispatchEvent(new x.w.Event('bolkhata-account-loaded'));a.equal(x.$('stock-entry').hidden,false);a.equal(x.$('stock-sentence').value,'');x.$('stock-review').click();a.equal(x.$('stock-preview').hidden,true,'old draft gone');x.w.close();});
 test('item completion remains usable after the new flow; saved list stays below the input',()=>{
  const x=page('en-IN');x.ask('atta khatam');x.$('stock-save').click();const li=x.$('stock-list').querySelector('li');a.match(li.textContent,/atta.*\[pending\]/);li.querySelector('button').click();a.equal(x.store().items[0].done,true);a.match(x.$('stock-list').textContent,/\[done\]/);

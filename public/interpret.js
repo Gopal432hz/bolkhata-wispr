@@ -25,6 +25,7 @@
     if (next !== lastState) { lastState = next; try { document.dispatchEvent(new Event('bolkhata-interpret-state')); } catch (e) { /* ignore */ } }
   }
   function enabled(storage) {
+    if(judge())return true; // Direct judge demo. Session is created lazily on an explicit Save/Get answer.
     var on = false; try { on = (storage || localStorage).getItem('bolkhata-interpret') === '1'; } catch (e) { on = false; }
     // judge mode additionally needs a started guest session: nothing is requested from the judge route before the visitor presses Start demo
     if (on && judge()) return !!(window.BolKhataJudge && window.BolKhataJudge.started());
@@ -41,7 +42,7 @@
   // Judge mode request: the guest cookie (HttpOnly, sent automatically) is the only identity; no bearer, no cloud client, body is exactly {text, kind?, requestId}.
   // The answer's refusal reason (ended / allowance used / too fast / session lost) is kept so the screen can say the truth; any refusal means "use the local flow".
   function judgeRequest(text, deps, f) {
-    if (!(window.BolKhataJudge && window.BolKhataJudge.started())) { note({ ok: false, reason: 'no_session' }); return Promise.resolve(null); }
+    if (!(window.BolKhataJudge && window.BolKhataJudge.started())) { if(window.BolKhataJudge&&window.BolKhataJudge.start)return window.BolKhataJudge.start(false).then(function(ok){if(deps.signal&&deps.signal.aborted)return null;if(ok)return judgeRequest(text,deps,f);note({ok:false,reason:'no_session'});return null;});note({ok:false,reason:'no_session'});return Promise.resolve(null); }
     var ctl = typeof AbortController === 'function' ? new AbortController() : null, timer = null;
     var body = { text: text }; if (deps.kind && deps.kind !== 'transaction') body.kind = deps.kind; var id = uuid(); if (id) body.requestId = id;
     var p = f(deps.url || '/api/judge-understand', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin', signal: deps.signal || (ctl ? ctl.signal : undefined), cache: 'no-store' });

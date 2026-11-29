@@ -428,11 +428,11 @@ var BT=window.BolKhataText||function(s){return s;};
     els.micBtn.disabled = true;
     rec.onresult = function (ev) {
       if(voiceTurn!==entryVoiceGeneration||window.BolKhataAccountLocked||!els.preview.hidden)return;
-      invalidateLedgerReview();
       var said = ev.results[0][0].transcript;
+      abortEntryVoice();
+      invalidateLedgerReview();
       els.sentence.value = said;
-      review();
-      els.micStatus.textContent = els.lang.value==='hi-IN'?'सुन लिया। नीचे जांचें।':'Heard it. Review below.';
+      els.micStatus.textContent = els.lang.value==='hi-IN'?'बात लिख ली। जांचें या बदलें, फिर "सेव करें" दबाएं। अभी कुछ सेव नहीं हुआ।':'Words written. Check or edit them, then press Save. Nothing is saved yet.';
     };
     rec.onerror = function (ev) {
       if(voiceTurn!==entryVoiceGeneration)return;
@@ -474,6 +474,7 @@ var BT=window.BolKhataText||function(s){return s;};
 
   document.addEventListener('bolkhata-account-loaded',function(){accountEpoch++;cancelInterpret();entryVoiceGeneration++;if(activeEntryRecognition){try{activeEntryRecognition.abort();}catch(e){}activeEntryRecognition=null;}els.micBtn.disabled=false;ledger=BolKhataLedger.createLedger();load();draft=null;setStage('entry');els.clarify.hidden=true;els.sentence.value='';render();});
   document.addEventListener('bolkhata-language-render',function(){render();if(!els.preview.hidden){updateReadback();renderDupHint();}});
+  document.addEventListener('bolkhata-discard-drafts',function(){abortEntryVoice();invalidateLedgerReview();draft=null;els.sentence.value='';['pv-customer','pv-amount','pv-due-date'].forEach(function(id){document.getElementById(id).value='';});});
   load();
   render(); // a new install starts EMPTY: no sample ledger is ever injected
 })();

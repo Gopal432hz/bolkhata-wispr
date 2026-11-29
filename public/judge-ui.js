@@ -78,6 +78,10 @@
       busy: 'डेमो अभी व्यस्त है। एक मिनट रुककर फिर कोशिश करें; तब तक अंदरूनी समझ इस्तेमाल होगी, जो Gemini नहीं है।',
       shared_origin: 'यह ब्राउज़र डेमो के रिकॉर्ड अलग नहीं रख सकता, इसलिए डेमो शुरू नहीं होगा। कुछ बदला नहीं गया।',
       unavailable: 'डेमो सेवा अभी उपलब्ध नहीं है। ऐप अब भी अपनी अंदरूनी समझ से चलता है, जो Gemini नहीं है।' } };
+  T['en-IN'].entry='Try the demo with fictional records.';
+  T['hi-IN'].entry='काल्पनिक रिकॉर्ड से डेमो आज़माएं।';
+  T['en-IN'].start='Start demo';T['hi-IN'].start='डेमो शुरू करें';
+  T['en-IN'].active='Demo ready.';T['hi-IN'].active='डेमो तैयार है।';
   function lang() { return $('lang') && $('lang').value === 'en-IN' ? 'en-IN' : 'hi-IN'; }
   function render() {
     var t = T[lang()], box = $('judge-box'); if (!box) return;
@@ -86,16 +90,16 @@
     $('judge-start').disabled = state === 'starting' || state === 'active';
     $('judge-status').textContent = t[state] || t.unavailable;
     // primary entry on the first screen: shown until a session is running, so Start demo is found without opening Settings
-    var en = $('judge-entry'); if (en) { var live = state === 'active' || state === 'busy' || (state === 'unavailable' && untilMs > Date.now()); en.hidden = live || state === 'ended'; $('judge-entry-text').textContent = state === 'not_started' ? t.entry : (t[state] || t.unavailable); $('judge-entry-start').textContent = state === 'starting' ? t.startingBtn : t.start; $('judge-entry-start').disabled = state === 'starting';
+    var en = $('judge-entry'); if (en) { var live = state === 'active' || state === 'busy' || (state === 'unavailable' && untilMs > Date.now()); en.hidden = true; $('judge-entry-text').textContent = state === 'not_started' ? t.entry : (t[state] || t.unavailable); $('judge-entry-start').textContent = state === 'starting' ? t.startingBtn : t.start; $('judge-entry-start').disabled = state === 'starting';
       var ul = $('judge-entry-points'); if (ul.getAttribute('data-lang') !== lang()) { ul.replaceChildren(); t.entryPoints.forEach(function (x) { var li = document.createElement('li'); li.textContent = x; ul.appendChild(li); }); ul.setAttribute('data-lang', lang()); }
-      $('judge-entry-consent-l').textContent = t.entryConsent; $('judge-entry-more').textContent = t.entryMore; }
+      $('judge-entry-consent-l').textContent = t.entryConsent; $('judge-entry-more').textContent = t.entryMore;$('judge-entry-points').hidden=true;$('judge-entry-consent').closest('label').hidden=true;$('judge-entry-more').hidden=true; }
     $('judge-new').textContent = t.newBtn; $('judge-new-text').textContent = t.newText; $('judge-new-confirm').textContent = t.confirm; $('judge-new-cancel').textContent = t.cancel;
   }
   $('judge-start').addEventListener('click', function () { start(false); });
-  // Entry Start = informed-consent step: concise points + an UNCHECKED Gemini box. Gemini is switched on only if the visitor ticked it here AND the session really started (the same explicit opt-in as in Settings); otherwise it stays off.
+  // Entry Start enables demo assistance only after this explicit gesture and a successful guest session. No checkbox is presented or claimed.
   if ($('judge-entry-start')) $('judge-entry-start').addEventListener('click', function () {
-    var wanted = $('judge-entry-consent').checked;
-    start(false).then(function (ok) { var box = $('ai-optin'); if (ok && wanted && box && !box.disabled && !box.checked) box.click(); });
+    var wanted = true;
+    start(false);
   });
   $('judge-new').addEventListener('click', function () { $('judge-new-panel').hidden = false; $('judge-new').hidden = true; });
   $('judge-new-cancel').addEventListener('click', function () { $('judge-new-panel').hidden = true; $('judge-new').hidden = false; });

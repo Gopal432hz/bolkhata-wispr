@@ -57,3 +57,9 @@ Offline rule-based parser and ledger; Tesseract OCR; eSpeak NG speech; optional 
 ## License
 
 BolKhata application code is licensed under GNU GPL version 3 or, at your option, any later version (GPL-3.0-or-later). See LICENSE. Third-party components retain their own copyright and license notices; see THIRD-PARTY-NOTICES.md and SPEECH-SOURCE.md. This grants no rights to private shop records or account credentials.
+
+## Hosted judge trial
+
+The isolated judge link opens directly on Transactions. Its guest session is created only on the first interpretation request, never on page load. Only the current note or question is sent for assisted interpretation. Saved records remain in this browser. The private owner deployment keeps separate signed-in cloud storage and optional assistance controls.
+
+Switching sections discards unsaved words and reviews, not saved records. Use Back/Edit within a section to keep editing a review. Questions include an exact saved-customer balance picker. Reminders show dated dues first and other owner tasks separately.

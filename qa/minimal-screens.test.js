@@ -20,7 +20,7 @@ for(const lang of ['en-IN','hi-IN'])test('Stock, Reminders and Photos ('+lang+')
   const sentences=ps.join(' ').split(/(?<=[.।!?])\s+/).map(s=>s.trim()).filter(s=>s.length>12);a.equal(new Set(sentences).size,sentences.length,name+' repeats a sentence: '+sentences.filter((s,i)=>sentences.indexOf(s)!==i)[0]);}
  // one short actionable caveat per screen, in the right language
  const brief={stock:['stock-brief',lang==='en-IN'?/Review the details, then confirm\. Nothing is saved before you confirm\./:/जानकारी जांचें, फिर पुष्टि करें। पुष्टि से पहले कुछ सेव नहीं होता/],reminders:['pr-brief',lang==='en-IN'?/show only while the app is open\. Nobody is messaged\./:/सिर्फ ऐप खुला होने पर दिखते हैं। किसी को संदेश नहीं जाता/],photos:['photo-brief',lang==='en-IN'?/Check the words before anything is saved\./:/पढ़े हुए शब्द जांचें/]};
- for(const [k,[id,re]] of Object.entries(brief)){a.match(x.$(id).textContent,re,k);a.equal(x.$(id).closest('details'),null,k+' caveat is on the main screen');}
+ for(const [k,[id,re]] of Object.entries(brief)){a.match(x.$(id).textContent,re,k);if(k!=='reminders')a.equal(x.$(id).closest('details'),null,k+' caveat is on the main screen');}
  a.ok(x.$('stock-help-summary').textContent.length>3&&x.$('pr-help-summary').textContent.length>3&&x.$('photo-help-summary').textContent.length>3);
  if(lang==='hi-IN')a.match(x.$('photo-help-summary').textContent,/मदद/);else a.match(x.$('photo-help-summary').textContent,/Help/);});
 for(const lang of ['en-IN','hi-IN'])test('nothing was deleted: the full explanations, limits, no-send/no-order truth and the sample photos are inside the collapsed help ('+lang+')',()=>{

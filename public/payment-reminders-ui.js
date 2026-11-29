@@ -131,6 +131,7 @@
   ['pr-amount', 'pr-date'].forEach(function (id) { $(id).addEventListener('input', clearError); });
   // Re-render from the saved stores (never from cached allocations) on any relevant change.
   ['bolkhata-updated', 'bolkhata-account-loaded', 'bolkhata-language-render'].forEach(function (n) { document.addEventListener(n, function () { if (n === 'bolkhata-account-loaded') { editing = null; draft = null; lastError = null; $('pr-error').hidden = true; } render(); }); });
+  document.addEventListener('bolkhata-discard-drafts',function(){editing=null;draft=null;lastError=null;$('pr-date').value='';$('pr-amount').value='';$('pr-customer').value='';clearError();render();});
   $('lang').addEventListener('change', render);
   window.addEventListener('storage', render);
   render();

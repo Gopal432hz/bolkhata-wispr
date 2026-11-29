@@ -13,7 +13,7 @@ for(const lang of ['en-IN','hi-IN']){
  test('absence in '+lang+': no presets, no summary or read-answer buttons, no hidden typing alternative; one visible editable field and one Get answer button',()=>{
   const x=page(lang);for(const id of ['summary-read','shop-speak','shop-question-examples','shop-typed-alternative'])a.equal(x.$(id),null,id);a.equal(x.w.document.querySelectorAll('.question-example').length,0);
   a.equal(x.$('shop-question').closest('details'),null);a.equal(x.$('shop-question').disabled,false);a.equal(x.$('shop-question').readOnly,false);
-  const buttons=[...x.$('query-section').querySelectorAll('button')].filter(b=>!b.hidden).map(b=>b.id);a.deepEqual(buttons,['shop-question-mic','shop-ask']);
+  const buttons=[...x.$('query-section').querySelectorAll('button')].filter(b=>!b.hidden&&!b.closest('#shop-balance-picker')).map(b=>b.id);a.deepEqual(buttons,['shop-question-mic','shop-ask']);
   a.equal(x.$('shop-ask').textContent,lang==='hi-IN'?'जवाब पाएं':'Get answer');a.equal(x.$('voice-options').closest('#query-section'),null,'voice choices live in Settings');x.w.close();});
  test('dictation never answers: the mic fills the shared field, nothing is spoken until Get answer is pressed, and the owner can edit first ('+lang+')',()=>{
   const x=page(lang);const before=x.w.localStorage.getItem('bolkhata-ledger-v1');x.$('shop-question-mic').click();x.hear(lang==='hi-IN'?'रमेश कुमार का कितना बाकी है':'how much does ramesh kumar owe');
