@@ -62,3 +62,5 @@ test('plain-language headings and helper text on Stock, Reminders, Photos and Ac
   const hs=['hist-title','stock-title','brand-title','restock-list-title','bulk-order-title','pr-title','rem-title','push-title','photo-title','photo-samples-title','acct-title','acct-summary'];for(const id of hs){const t=x.$(id).textContent;a.ok(t.length>3,id);a.doesNotMatch(t,/Owner reminders|Photo input|Owner account sync|Restock and requested brands|Closed-app|प्रोडक्ट इनपुट/,id+' old technical wording is gone');}}
  // hi/en differ, and the dynamic reminders block is re-applied after a re-render
  const y=page({lang:'en-IN'});const en=y.$('pr-title').textContent;y.setLang('hi-IN');a.notEqual(y.$('pr-title').textContent,en);y.w.document.dispatchEvent(new y.w.Event('bolkhata-updated'));return new Promise(r=>setTimeout(()=>{a.equal(y.$('pr-title').textContent,'पैसे वसूलने की याद दिलाएं');r();},10));});
+
+test("small header details control opens retained settings",()=>{const x=page();x.$("demo-details-link").click();a.equal(x.visible("settings-section"),true);a.equal(x.$("ai-chip").style.display,"none");});

@@ -81,11 +81,14 @@
   T['en-IN'].entry='Try the demo with fictional records.';
   T['hi-IN'].entry='काल्पनिक रिकॉर्ड से डेमो आज़माएं।';
   T['en-IN'].start='Start demo';T['hi-IN'].start='डेमो शुरू करें';
+  T['en-IN'].not_started='Ready. A guest session starts with your first Save, Check stock note or Get answer.';T['hi-IN'].not_started='तैयार है। पहला सेव, स्टॉक नोट जांचें या जवाब पाएं दबाने पर गेस्ट सेशन शुरू होगा।';
+  T['en-IN'].newText='This clears this browser’s fictional demo records and ends the guest session. Assistance starts lazily with your next request.';T['hi-IN'].newText='इससे इस ब्राउज़र के काल्पनिक डेमो रिकॉर्ड हटेंगे और गेस्ट सेशन खत्म होगा। अगली मांग पर मदद का नया सेशन शुरू होगा।';
   T['en-IN'].active='Demo ready.';T['hi-IN'].active='डेमो तैयार है।';
   function lang() { return $('lang') && $('lang').value === 'en-IN' ? 'en-IN' : 'hi-IN'; }
   function render() {
     var t = T[lang()], box = $('judge-box'); if (!box) return;
     box.hidden = false;
+    $('judge-start').hidden=true;
     $('judge-start').textContent = state === 'starting' ? t.startingBtn : t.start;
     $('judge-start').disabled = state === 'starting' || state === 'active';
     $('judge-status').textContent = t[state] || t.unavailable;
