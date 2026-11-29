@@ -210,3 +210,11 @@ nav button[aria-pressed="true"]{background:var(--accent);color:white;outline:2px
 .reset-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .reset-actions button, #reset-open { min-height: 44px; }
 #reset-result, #reset-account-status { overflow-wrap: anywhere; }
+
+/* Public judge demo box (shown only when judge mode is on) */
+.judge-box{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;box-sizing:border-box;gap:10px;margin:12px 0;padding:12px;border:1px solid var(--line,#d8d2c4);border-radius:12px;background:var(--card,#fff)}
+.judge-box[hidden]{display:none}
+.judge-box button{min-height:44px;width:100%;font:inherit}
+.judge-box p{margin:0;overflow-wrap:anywhere}
+#about-source,.license-links{overflow-wrap:anywhere}
+#judge-entry ul{margin:0;padding-left:20px;display:grid;gap:6px}#judge-entry .judge-entry-consent{display:flex;gap:12px;align-items:flex-start;min-height:44px;cursor:pointer}#judge-entry .judge-entry-consent input{width:24px;height:24px;flex:0 0 24px;margin:8px 0 0}#judge-entry .judge-entry-consent span{overflow-wrap:anywhere;padding-top:6px}

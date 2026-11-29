@@ -2,3 +2,7 @@ test
 node_modules
 .git
 *.md
+
+!README.md
+!THIRD-PARTY-NOTICES.md
+!SPEECH-SOURCE.md

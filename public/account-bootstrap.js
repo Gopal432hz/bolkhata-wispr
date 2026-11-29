@@ -1,1 +1,2 @@
-(function(){try{window.BolKhataAccountMode=localStorage.getItem('bolkhata-account-mode')==='1';}catch(e){window.BolKhataAccountMode=false;}window.BolKhataAccountLocked=!!window.BolKhataAccountMode;if(window.BolKhataAccountMode)document.documentElement.classList.add('account-starting');})();
+(function(){if(window.BOLKHATA_JUDGE&&window.BOLKHATA_JUDGE.enabled===true){window.BolKhataAccountMode=false;window.BolKhataAccountLocked=false;return;} // public judge demo: no owner account mode, ever
+try{window.BolKhataAccountMode=localStorage.getItem('bolkhata-account-mode')==='1';}catch(e){window.BolKhataAccountMode=false;}window.BolKhataAccountLocked=!!window.BolKhataAccountMode;if(window.BolKhataAccountMode)document.documentElement.classList.add('account-starting');})();

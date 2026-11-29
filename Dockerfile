@@ -3,6 +3,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 WORKDIR /app
 COPY server.js accounts.js llm-extract.js ./
 COPY public ./public
+COPY LICENSE README.md THIRD-PARTY-NOTICES.md SPEECH-SOURCE.md ./
 COPY scripts/fetch-browser-assets.sh ./scripts/fetch-browser-assets.sh
 RUN sh scripts/fetch-browser-assets.sh && mkdir -p /app/data
 # The judging image is local-only. Hosted QA retains its own existing configuration.

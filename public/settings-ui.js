@@ -20,10 +20,20 @@
   function render() {
     var l = $('lang') && $('lang').value === 'en-IN' ? 'en-IN' : 'hi-IN', t = T[l];
     var nav = document.querySelector('nav [data-screen="settings"]'); if (nav) nav.textContent = t.nav;
-    [['about-title', t.about], ['about-help', t.aboutHelp], ['about-link', t.aboutLink], ['settings-title', t.title], ['voice-settings-title', t.voice], ['dictation-title', t.dictation], ['demo-title', t.demo], ['dictation-help', t.dictationHelp], ['demo-help', t.demoHelp]].forEach(function (p) { var e = $(p[0]); if (e) e.textContent = p[1]; });
+    [['about-title', t.about], ['about-help', t.aboutHelp], ['about-link', t.aboutLink], ['settings-title', t.title], ['voice-settings-title', t.voice], ['dictation-title', t.dictation], ['demo-title', t.demo], ['dictation-help', t.dictationHelp], ['demo-help', judgeMode() ? JDEMO[l] : t.demoHelp]].forEach(function (p) { var e = $(p[0]); if (e) e.textContent = p[1]; });
   }
+  // Judge mode keeps the corresponding-source access visible in Settings: a link to the public source (set by that deployment's judge-config.js) next to the license links.
+  function sourceLink() {
+    var J = window.BOLKHATA_JUDGE, p = $('about-source'); if (!p) return; // shown in EVERY mode (local/Docker, owner and judge)
+    var url = J && J.enabled === true && typeof J.sourceUrl === 'string' && /^https:\/\/[^\s<>"']+$/.test(J.sourceUrl) ? J.sourceUrl : 'https://github.com/Gopal432hz/bolkhata-wispr';
+    p.replaceChildren(); p.hidden = false;
+    if (!p.hidden) { var hi = !($('lang') && $('lang').value === 'en-IN'); p.appendChild(document.createTextNode(hi ? 'BolKhata का अपना कोड GPL-3.0 या बाद के संस्करण के तहत है। संबंधित सोर्स: ' : 'BolKhata\'s own code is licensed GPL-3.0-or-later. Corresponding source: ')); if (url) { var a = document.createElement('a'); a.href = url; a.textContent = url; a.rel = 'noopener'; p.appendChild(a); } else p.appendChild(document.createTextNode(hi ? 'लिंक इस डेमो की सेटिंग में तय होता है।' : 'the link is set in this demo\'s configuration.')); }
+  }
+  // public judge demo: records are fictional browser-only records, no account and no cloud (the normal text mentions a demo account, which does not exist there)
+  var JDEMO = { 'en-IN': 'This is a fictional demo shop: please do not enter real customer details. Records stay in this browser only; there is no account and no cloud storage. Nothing is ordered, no message is sent to anyone, and supplier names shown here are made-up examples.', 'hi-IN': 'यह एक काल्पनिक डेमो दुकान है: कृपया असली ग्राहकों की जानकारी न डालें। रिकॉर्ड सिर्फ इसी ब्राउज़र में रहते हैं; कोई खाता या क्लाउड स्टोरेज नहीं है। कुछ भी ऑर्डर नहीं होता, किसी को संदेश नहीं जाता, और यहां दिखे सप्लायर नाम बनाए हुए उदाहरण हैं।' };
+  function judgeMode() { return !!window.BOLKHATA_JUDGE && window.BOLKHATA_JUDGE.enabled === true; }
   function licenses() { var p = $('about-licenses'); if (!p) return; var l = $('lang') && $('lang').value === 'en-IN' ? 'en-IN' : 'hi-IN'; if (p.firstChild && p.firstChild.nodeType === 3) p.firstChild.textContent = T[l].licensesLead; }
-  $('lang').addEventListener('change', function () { render(); licenses(); });
-  document.addEventListener('bolkhata-language-render', function () { render(); licenses(); });
-  render(); licenses();
+  $('lang').addEventListener('change', function () { render(); licenses(); sourceLink(); });
+  document.addEventListener('bolkhata-language-render', function () { render(); licenses(); sourceLink(); });
+  render(); licenses(); sourceLink();
 })();

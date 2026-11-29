@@ -197,6 +197,9 @@ function configFromEnv(env) {
 
 // The extractor talks to a budget through async reserve/settle. A store may implement them itself (the Supabase store does: atomic, durable, per owner and global);
 // the memory and file stores above are adapted here with their original cap rules.
+// budget refusal reasons a store may report to the caller as they are (the owner stores only ever use the first two; the public judge store adds the rest)
+var COUNT_SLACK = 8; // judge: billed input may exceed the provider's own count by at most this many tokens before the allowance halts
+var PASS_REASONS = ['duplicate_request', 'budget_total', 'expired', 'session_expired', 'revoked', 'no_session', 'session_cap', 'rate_limited', 'unavailable'];
 function adaptBudget(store, config) {
   if (typeof store.reserve === 'function' && typeof store.settle === 'function') return store;
   return {
@@ -244,6 +247,16 @@ function createExtractor(config, deps) {
       return { text: p.text, usage: { input: u.promptTokenCount, output: (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0) } };
     }).finally(function () { clearTimeout(timer); });
   }
+  // Gemini countTokens over the whole generateContentRequest (system instruction, schema, contents). No charge for counting. Odd shape / non-200 -> NaN (fail closed).
+  function defaultCounter(request, opts) {
+    if (typeof fetch !== 'function') return Promise.reject(new Error('no-fetch'));
+    var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, opts.timeoutMs);
+    var gen = JSON.parse(request.body); gen.model = 'models/' + config.model;
+    return fetch(request.url.replace(':generateContent', ':countTokens'), { method: 'POST', headers: request.headers, body: JSON.stringify({ generateContentRequest: gen }), signal: ctl.signal }).then(function (r) {
+      if (!r.ok) throw new Error('count-status'); return r.json();
+    }).then(function (j) { return j && Number.isSafeInteger(j.totalTokens) ? j.totalTokens : NaN; }).finally(function () { clearTimeout(timer); });
+  }
+  var counter = deps.countTokensAsync || defaultCounter;
   var provider = deps.provider || defaultProvider;
 
   function budget(clientKey) {
@@ -281,22 +294,38 @@ function createExtractor(config, deps) {
     if (now() < state.openUntil) return Promise.resolve({ ok: false, reason: 'provider_unavailable' });
     if (!budget(opts.clientKey)) { log({ event: 'llm', reason: 'budget' }); return Promise.resolve({ ok: false, reason: 'budget' }); }
     var request = buildRequest(config, sentence, spec), done = false;
-    // Hard input-size cap: a real countTokens (injected) when available, otherwise a conservative estimate. Over the cap: no call, no spend.
-    var inTokens = typeof deps.countTokens === 'function' ? Number(deps.countTokens(request)) : requestTokens(config, sentence, spec);
-    if (!Number.isFinite(inTokens) || inTokens > config.maxInputTokens) { log({ event: 'llm', reason: 'input_too_large' }); return Promise.resolve({ ok: false, reason: 'input_too_large' }); }
+    // Hard input-size cap. Owner/default path: an injected sync countTokens or a conservative byte estimate (unchanged). PUBLIC JUDGE path (config.fixedReserve):
+    // the provider's own countTokens over the FULL generateContentRequest (systemInstruction + responseSchema + contents), asked only AFTER the database has
+    // validated the session/rate/caps and reserved the full 1500-in + 300-out allowance, so an anonymous caller can never make a count request.
+    var live = !!config.fixedReserve, counted = 0;
+    var inTokens = live ? config.maxInputTokens : (typeof deps.countTokens === 'function' ? Number(deps.countTokens(request)) : requestTokens(config, sentence, spec));
+    if (!live && (!Number.isFinite(inTokens) || inTokens > config.maxInputTokens)) { log({ event: 'llm', reason: 'input_too_large' }); return Promise.resolve({ ok: false, reason: 'input_too_large' }); }
     // Durable aggregate caps, reserved atomically BEFORE the call at the worst case (all input tokens plus the whole output allowance, thinking included).
     // The reservation is keyed by a request id: a repeated id is refused (never a second provider call, never a second charge). A call that fails in
     // any unknown way stays charged at its reservation; usage above the reservation is recorded in full and halts every later call (fail closed).
+    // Judge: EVERY call reserves the full configured allowance (maxInputTokens in + maxOutputTokens out). The count then only decides whether the call may go ahead.
     var worst = Math.ceil(inTokens * config.priceInPerM + config.maxOutputTokens * config.priceOutPerM);
     var reqId = opts.requestId || require('crypto').randomUUID();
     function settle(usage) {
       if (!usage || !Number.isFinite(usage.input) || !Number.isFinite(usage.output) || usage.input < 0 || usage.output < 0) return Promise.resolve();
       var actual = Math.ceil(usage.input * config.priceInPerM + usage.output * config.priceOutPerM);
-      return Promise.resolve().then(function () { return budget2.settle({ requestId: reqId, owner: opts.owner || null, reservedMicro: worst, actualMicro: actual, overage: actual > worst || usage.input > inTokens || usage.output > config.maxOutputTokens }); }).catch(function () { /* keep the worst-case reservation */ });
+      // judge: the billed input must match the counted input (small slack) and stay within the 1500 cap; any mismatch records the actual cost and HALTS every later call
+      var bad = actual > worst || usage.output > config.maxOutputTokens || (live ? (usage.input > counted + COUNT_SLACK || usage.input > config.maxInputTokens) : usage.input > inTokens);
+      return Promise.resolve().then(function () { return budget2.settle({ requestId: reqId, owner: opts.owner || null, reservedMicro: worst, actualMicro: actual, overage: bad }); }).catch(function () { /* keep the worst-case reservation */ });
+    }
+    function release() { return Promise.resolve().then(function () { return budget2.settle({ requestId: reqId, owner: opts.owner || null, reservedMicro: worst, actualMicro: 0, overage: false }); }).catch(function () { /* stays reserved: fail closed */ }); }
+    function countFull() {
+      var t = null;
+      return Promise.race([Promise.resolve().then(function () { return counter(request, { timeoutMs: config.timeoutMs }); }), new Promise(function (r) { t = setTimeout(function () { r(NaN); }, config.timeoutMs); })]).then(function (n) { clearTimeout(t); return Number(n); }, function () { clearTimeout(t); return NaN; });
     }
     return Promise.resolve().then(function () { return budget2.reserve({ requestId: reqId, owner: opts.owner || null, worstMicro: worst }); }).catch(function () { return { ok: false, reason: 'budget_total' }; }).then(function (res) {
-      if (!res || !res.ok) { var why = res && res.reason === 'duplicate_request' ? 'duplicate_request' : 'budget_total'; log({ event: 'llm', reason: why }); return { ok: false, reason: why }; }
-      return callProvider();
+      if (!res || !res.ok) { var why = res && PASS_REASONS.indexOf(res.reason) >= 0 ? res.reason : 'budget_total'; log({ event: 'llm', reason: why }); return { ok: false, reason: why }; }
+      if (!live) return callProvider();
+      return countFull().then(function (n) {
+        if (!Number.isSafeInteger(n) || n <= 0) { log({ event: 'llm', reason: 'count_failed' }); return release().then(function () { return { ok: false, reason: 'provider_unavailable' }; }); }
+        if (n > config.maxInputTokens) { log({ event: 'llm', reason: 'input_too_large' }); return release().then(function () { return { ok: false, reason: 'input_too_large' }; }); }
+        counted = n; return callProvider();
+      });
     });
     function callProvider() {
     return new Promise(function (resolve) {

@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="judge-config.js"></script>
+<script src="judge-storage.js"></script>
 <script src="account-bootstrap.js"></script>
 <script src="language.js"></script>
 <meta charset="utf-8">
@@ -26,6 +28,7 @@
 <p id="ai-chip" class="ai-chip" role="status"><span id="ai-chip-text"></span> <button type="button" id="ai-chip-link" data-screen="settings">Settings</button></p>
 <main>
   <section data-page="home" id="entry-section" aria-label="Transactions">
+    <div id="judge-entry" class="judge-box" hidden><p id="judge-entry-text" role="status"></p><ul id="judge-entry-points"></ul><label class="judge-entry-consent"><input type="checkbox" id="judge-entry-consent"><span id="judge-entry-consent-l"></span></label><button type="button" id="judge-entry-start">Start demo</button><p id="judge-entry-more"></p></div>
     <div class="voice-row">
       <button id="mic-btn" type="button" title="Uses your browser's speech recognition">Browser mic</button>
       <span id="mic-status" role="status"></span>
@@ -134,6 +137,12 @@
       <label class="ai-optin-row"><input type="checkbox" id="ai-optin"><span id="ai-optin-label">Use Gemini to help understand my note or question</span></label>
       <p id="ai-optin-status" class="voice-tip" role="status"></p>
       <h4 id="ai-optin-more">What is sent, and what is not</h4><ul id="ai-optin-points"></ul>
+      <div id="judge-box" class="judge-box" hidden>
+        <button type="button" id="judge-start">Start demo</button>
+        <p id="judge-status" class="voice-tip" role="status"></p>
+        <button type="button" id="judge-new">Start a new demo session</button>
+        <div id="judge-new-panel" class="reset-panel" role="alertdialog" hidden><p id="judge-new-text"></p><div class="reset-actions"><button type="button" id="judge-new-confirm">Yes, start fresh</button><button type="button" id="judge-new-cancel">Cancel</button></div></div>
+      </div>
     </div>
     <div class="settings-card" id="voice-card">
       <h3 id="voice-settings-title">Voice for answers</h3>
@@ -154,7 +163,7 @@
       <p id="reset-result" role="status" hidden></p><p id="reset-account-status" role="status" hidden></p><button type="button" id="reset-retry" hidden>Retry upload</button>
     </div>
     <div class="settings-card"><h3 id="dictation-title">Speaking your entries</h3><p id="dictation-help"></p></div>
-    <div class="settings-card" id="about-card"><h3 id="about-title">About and open-source notices</h3><p id="about-help"></p><p id="about-licenses" class="license-links">Open-source components: <a href="licenses/espeak-GPL-3.txt">eSpeak GPLv3</a>, <a href="licenses/espeak-ng-1.49.1-source.tar.gz">eSpeak corresponding source</a>, <a href="licenses/tesseract-LICENSE.txt">Tesseract license</a>, <a href="licenses/supabase-LICENSE.txt">Supabase license</a>.</p></div>
+    <div class="settings-card" id="about-card"><h3 id="about-title">About and open-source notices</h3><p id="about-help"></p><p id="about-source" hidden></p><p id="about-licenses" class="license-links">Open-source components: <a href="licenses/espeak-GPL-3.txt">eSpeak GPLv3</a>, <a href="licenses/espeak-ng-1.49.1-source.tar.gz">eSpeak corresponding source</a>, <a href="licenses/tesseract-LICENSE.txt">Tesseract license</a>, <a href="licenses/supabase-LICENSE.txt">Supabase license</a>, <a href="licenses/SPEECH-SOURCE.md">speech source and build notes</a>, <a href="licenses/THIRD-PARTY-NOTICES.md">third-party notices</a>.</p></div>
     <div class="settings-card"><h3 id="demo-title">Demo and privacy</h3><p id="demo-help"></p></div>
   </section>
   <section data-page="home" id="account-section"><details><summary id="acct-summary">Open account and backup</summary><h2 id="acct-title">Owner account sync</h2><p id="acct-help">Automatic account mode: on this device, start only after signing in. Your existing device records are backed up separately, not silently assigned to this account. Opening account mode restores that account, including an empty new shop.</p><button id="auto-enable" type="button">Open my shop account and automatic saving</button><button id="auto-export" type="button">Download my account backup</button><button id="auto-retry" type="button">Retry pending upload</button><p id="auto-status" role="status"></p><button id="auto-cloud-review" type="button">Review current cloud copy</button><button id="auto-import-review" type="button">Review pre-login device import</button><label>Choose a private account backup<input id="auto-backup-file" type="file" accept="application/json,.json"></label><button id="auto-backup-review" type="button">Review backup file restore</button><pre id="auto-import-preview" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><button id="auto-import-confirm" type="button" hidden>Confirm reviewed account restore / import</button><p>Hosted prototype account storage in Supabase Mumbai. Synthetic demo data only. Legacy upload/restore requires review. In automatic account mode, confirmed edits queue for upload and returning accounts restore their own saved copy. Free projects may pause after 7 inactive days. Optional one-time owner push is in test setup below; physical-phone delivery is unverified.</p><label>Account email<input id="account-name" type="email" autocomplete="username"></label><label>Password (at least 12 characters)<input id="account-password" type="password" autocomplete="current-password"></label><button id="account-create" type="button">Create demo account</button><button id="account-login" type="button">Sign in</button><button id="account-logout" type="button">Sign out</button><p id="account-status" role="status"></p><button id="account-upload" type="button">Review upload to account</button><button id="account-download" type="button">Review account restore</button><pre id="account-preview" style="white-space:pre-wrap"></pre><button id="account-apply" type="button" hidden>Confirm reviewed sync action</button><button id="account-cancel" type="button" hidden>Cancel sync action</button></details></section>
@@ -188,6 +197,7 @@
 <script src="account-state.js"></script>
 <script src="account-auto-ui.js"></script>
 <script src="push-ui.js"></script>
+<script src="judge-ui.js"></script>
 <script src="interpret-optin-ui.js"></script>
 <script src="settings-ui.js"></script>
 <script src="reset-ui.js"></script>
