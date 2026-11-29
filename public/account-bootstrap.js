@@ -1,0 +1,1 @@
+(function(){try{window.BolKhataAccountMode=localStorage.getItem('bolkhata-account-mode')==='1';}catch(e){window.BolKhataAccountMode=false;}window.BolKhataAccountLocked=!!window.BolKhataAccountMode;if(window.BolKhataAccountMode)document.documentElement.classList.add('account-starting');})();

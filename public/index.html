@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="account-bootstrap.js"></script>
+<script src="language.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BolKhata - kirana shop assistant</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#087f52">
+</head>
+<body>
+<header>
+  <div id="global-language">      <label for="lang">Language</label>
+      <select id="lang">
+        <option value="hi-IN" selected>Hindi (hi-IN)</option>
+        <option value="en-IN">English (en-IN)</option>
+      </select>
+</div>
+  <h1>BolKhata</h1>
+  <p class="tagline">Speak a note. Check it. Save only when it is right.</p><p class="demo-badge">Fictional demo shop. Do not enter real customer details.</p>
+</header>
+
+<nav aria-label="Shop screens"><button type="button" data-screen="home" aria-pressed="true">Transactions</button><button type="button" data-screen="ledger">Ledger</button><button type="button" data-screen="restock">Stock</button><button type="button" data-screen="questions">Questions</button><button type="button" data-screen="reminders">Reminders</button><button type="button" data-screen="tools">Photos / backup</button><button type="button" data-screen="settings">Settings</button></nav>
+<p id="ai-chip" class="ai-chip" role="status"><span id="ai-chip-text"></span> <button type="button" id="ai-chip-link" data-screen="settings">Settings</button></p>
+<main>
+  <section data-page="home" id="entry-section" aria-label="Transactions">
+    <div class="voice-row">
+      <button id="mic-btn" type="button" title="Uses your browser's speech recognition">Browser mic</button>
+      <span id="mic-status" role="status"></span>
+    </div>
+
+    <p class="voice-tip">Fastest: click the box and dictate with Wispr Flow, or type. The Browser mic button uses your browser's own speech recognition.</p>
+    <label for="sentence" class="visually-hidden">Entry text</label>
+    <textarea id="sentence" rows="2"
+      placeholder='Try: "Ramesh ko 120 rupaye udhaar" or "Sunita ne 50 rs jama kiye"'></textarea>
+    <div class="actions">
+      <button id="review-btn" type="button">Save</button>
+    </div>
+    <p id="save-note" class="voice-tip">Save opens a check screen. Nothing is saved yet. Only "Confirm and save" on the next step stores it.</p>
+    <p id="interpret-status" class="voice-tip" role="status" hidden></p>
+    <p id="clarify" class="clarify" role="alert" hidden></p>
+  </section>
+
+  <section data-page="home" id="preview-section" aria-label="Preview" hidden>
+    <h2>Check before saving</h2>
+    <p id="pv-recorded-date" role="status"></p>
+    <p class="original" hidden><span id="pv-original"></span></p>
+    <p id="pv-ai-note" class="voice-tip" role="status" hidden></p>
+    <div class="preview-grid">
+      <label>Customer <input id="pv-customer" type="text"></label>
+      <div id="entry-name-check" hidden><p id="entry-name-warning"></p><label><input id="entry-name-confirmed" type="checkbox"><span id="entry-name-confirm-label"></span></label></div>
+      <div id="dup-hint" class="dup-hint" hidden></div>
+      <div id="identity-choice" hidden><p>An existing name matches. Choose the existing customer, or create a separate customer with a distinguishing label. Past balances are never merged.</p><label>Which customer is this?<select id="identity-action"><option value="">Choose customer identity (required)</option><option value="existing">Existing account: add to this name's saved balance</option><option value="separate">New account: create a separate entry; previous balance is not added</option></select></label><p id="identity-selected" class="identity-selected" aria-hidden="true"></p><label>Label for separate customer (required if separate)<input id="identity-label" placeholder="e.g. tea stall / street 2 (avoid private IDs)"></label><p id="identity-error" class="clarify" role="alert" tabindex="-1" hidden></p></div>
+      <div class="amount-field"><label>Amount (Rs) <input id="pv-amount" type="number" min="0.01" step="0.01"></label>
+      <p id="pv-readback" class="pv-balance" role="status"></p></div>
+      <div class="due-type-column"><label>Promised payment date (optional, choose an exact date)<input id="pv-due-date" type="date"></label>
+      <div class="type-field"><p id="pv-type-display" class="pv-type-display" role="status"></p><button id="pv-type-change" type="button" aria-expanded="false" aria-controls="pv-type-editor">Change</button>
+      <label id="pv-type-editor" hidden>Type
+        <select id="pv-type">
+          <option value="credit">Udhaar (credit)</option>
+          <option value="repayment">Jama (repayment)</option>
+        </select>
+      </label></div></div>
+    </div>
+    <div class="actions">
+      <p id="confirm-error" class="clarify" role="alert" tabindex="-1" hidden></p><button id="confirm-btn" type="button">Confirm and save</button>
+      <button id="back-btn" type="button">Back / Edit</button>
+      <button id="cancel-btn" type="button">Cancel</button>
+    </div>
+  </section>
+
+  <section data-page="restock" id="stock-section" aria-label="Restock and requested brands">
+    <h2 id="stock-title">Restock and requested brands</h2>
+    <div id="stock-entry">
+    <label for="stock-sentence">Stock or brand note</label>
+    <textarea id="stock-sentence" rows="2"></textarea>
+    <button id="stock-review" type="button">Review stock / brand note</button>
+<p id="stock-brief" class="voice-tip">Review the details, then confirm. Nothing is saved before you confirm.</p>
+<details id="stock-help-details"><summary id="stock-help-summary">Help: what you can say</summary><p id="stock-help-intro">Speak or type one stock note. Supported examples: "biscuits khatam ho gaye", "teen customers ne ABC brand maanga". Other phrases can be entered through the review fields.</p><p id="stock-kind-help" class="voice-tip"></p></details>
+    </div>
+    <p id="stock-status" role="status"></p>
+    <button id="stock-add-another" type="button" hidden>Add another product</button>
+    <div id="stock-preview" hidden>
+      <h3>Check before adding</h3>
+      <p id="stock-ai-note" class="voice-tip" role="status" hidden></p>
+      <p id="stock-kind-note" class="stock-kind-note" role="status"></p>
+      <p id="stock-readback" class="readback" role="status" hidden></p>
+      <div class="preview-grid">
+        <label>Entry kind<select id="stock-kind"><option value="">Choose kind</option><option value="stockout">Stockout / restock</option><option value="request">Requested brand</option></select></label>
+        <label>Item<input id="stock-item"></label>
+        <label>Brand<input id="stock-brand"></label>
+        <label>Pack size<input id="stock-pack" placeholder="Unspecified until entered"></label>
+        <label>Order quantity<input id="stock-quantity" placeholder="Unspecified until entered"></label>
+        <label>Requests to add<input id="stock-count" type="number" min="1" max="1000000" step="1" value="1"></label>
+      </div>
+      <div class="actions"><button id="stock-save" type="button">Confirm and add</button><button id="stock-back" type="button">Back / Edit</button><button id="stock-cancel" type="button">Cancel stock note</button></div>
+    </div>
+    <h3 id="restock-list-title">Shopping list</h3><p id="restock-list-help" hidden></p><button type="button" id="stock-select-all" hidden>Select all pending</button><button type="button" id="stock-select-none" hidden>Clear selection</button><p id="stock-selection-count" role="status" hidden></p><ul id="stock-list"></ul>
+    <h3 id="brand-title">Most requested brands</h3><ol id="brand-list"></ol>
+  </section>
+
+  <section data-page="ledger" id="ledger-section" aria-label="Ledger">
+    <h2>Customers</h2>
+    <div id="balance-report" aria-live="polite"></div>
+    <div class="actions">
+      <button id="undo-btn" type="button">Undo last entry</button>
+    </div>
+    <p id="storage-error" class="clarify" role="alert" hidden></p>
+    <details id="all-customer-balances"><summary id="all-customer-balances-label">All customer balances, including cleared</summary><ul id="customer-list"></ul></details>
+  </section>
+
+  <section data-page="ledger" id="history-section" aria-label="History">
+    <h2 id="hist-title">History</h2>
+    <ol id="history-list"></ol>
+  </section>
+
+<section data-page="tools" id="photo-section"><h2 id="photo-title">Photo input</h2><p id="photo-brief" class="voice-tip">Choose a photo of a printed label and read it. Check the words before anything is saved.</p><label>Clear photo of printed product name, price or label<input type="file" accept="image/png,image/jpeg,image/webp" id="photo-input" class="native-file-hidden"><button type="button" id="photo-choose">Choose photo</button><span id="photo-filename">No photo chosen</span></label><button id="photo-extract" type="button">Read printed words</button><p id="photo-status" role="status"></p><img id="photo-preview" alt="Selected photo for owner review" hidden style="max-width:100%;max-height:280px"><div id="photo-product-review" hidden><h3>Check product details</h3><p id="photo-product-hint"></p><label>Brand<input id="photo-brand" autocomplete="off"></label><label>Product / type<input id="photo-product" autocomplete="off"></label><label>Quantity to restock (manual)<input id="photo-quantity" type="number" min="1" max="500" step="1" value="1"></label><p>Pack size and price are not imported. Quantity 1 is a starting value, not read from the photo.</p><button id="photo-product-stock" type="button">Review this product for restock</button></div><textarea id="photo-text" hidden aria-hidden="true"></textarea><details id="photo-help-details"><summary id="photo-help-summary">Help and sample photos</summary><p id="photo-help">Reads printed English/Hindi words, not product appearance. First use downloads language files. Photos stay on this device. Handwriting or poor lighting can fail. Check the text before saving.</p><div id="photo-samples"><h3 id="photo-samples-title">Try tested examples</h3><p id="photo-samples-help">Download a fictional sample, then choose it as your photo. These are tested examples, not proof that every product works.</p></div></details></section>
+<section data-page="questions" id="query-section"><h2>Ask your shop</h2><p class="question-help">Tap the mic and speak, or type your question. Check or edit the words, then press Get answer.</p><label for="shop-question">Question</label><input id="shop-question"><button type="button" id="shop-ask">Get answer</button><div id="shop-answer" role="status"></div><p id="shop-voice-status" role="status"></p><button type="button" id="shop-voice-retry" hidden>Hear in the app voice</button></section>
+  <section data-page="reminders" id="payment-reminder-section" aria-label="Payment reminders"><h2 id="pr-title">Payment reminders</h2>
+    <label>Khata<select id="pr-customer"></select></label><p id="pr-availability" role="status"></p>
+    <label>Due date<input id="pr-date" type="date"></label><label>Amount (Rs)<input id="pr-amount" inputmode="decimal" autocomplete="off"></label>
+    <button id="pr-add" type="button">Add payment reminder</button><p id="pr-brief" class="voice-tip">Reminders show only while the app is open. Nobody is messaged.</p><p id="pr-error" class="clarify" role="alert" tabindex="-1" hidden></p><p id="pr-status" role="status"></p><ul id="pr-list"></ul>
+<details id="pr-details"><summary id="pr-help-summary">Help: how payment reminders work</summary><p id="pr-help"></p><p id="pr-caveat"></p></details></section>
+  <section data-page="reminders" id="reminder-section"><h2 id="rem-title">Owner reminders</h2><label>Reminder text<input id="reminder-text" placeholder="Ramesh promised payment / restock biscuits"></label><label>Owner reminder date<input id="reminder-date" type="date"></label><button type="button" id="reminder-add">Confirm reminder</button><p id="reminder-status" role="status"></p><ul id="reminder-list"></ul><h3 hidden>Payment promises from ledger</h3><ul id="due-list" hidden></ul>
+  <details id="rem-details"><summary id="rem-help-summary">Help: how my reminders work</summary><p id="rem-help">Reminders show when this app is open. Prepare them from a payment promise or pending restock, then confirm. Each reminder can open optional one-time push review; choose the exact time yourself. Only one push per account, a new schedule replaces the previous one. Marking a local reminder done does not cancel push; use Disable owner push below. Physical-phone delivery is not verified. No customer or supplier receives these.</p></details></section>
+  <section data-page="reminders" id="push-section"><details id="push-details"><summary id="push-title">Phone alerts when the app is closed (test)</summary><p id="push-help">Optional one-time push, separate from local reminder badges. No customer or supplier is contacted. Choose an exact time and review before enabling. On iPhone, first add this demo to Home Screen and open it there. Not yet verified on a physical phone.</p><label>Notification date and time on this device<input id="push-time" type="datetime-local"></label><button id="push-review" type="button">Review one-time owner push</button><p id="push-context"></p><p id="push-preview"></p><button id="push-enable" type="button" hidden>Confirm and allow owner notifications</button><button id="push-disable" type="button">Disable owner push</button><p id="push-status" role="status"></p></details></section>
+  <section data-page="restock" id="supplier-section" hidden><h2 id="bulk-order-title">One supplier, one bulk draft</h2><p id="bulk-order-help">Select products above, check quantities, then enter one supplier. This only prepares an editable availability and price request. Nothing is ordered or sent.</p><label><span id="bulk-supplier-label">Supplier name</span><input id="supplier-name"></label><button id="supplier-draft" type="button">Prepare selected items together</button><p id="supplier-status" role="status"></p><label><span id="bulk-draft-label">Review and edit draft</span><textarea id="supplier-message" rows="6"></textarea></label><p id="bulk-no-send">Draft only. No order placed, no payment and no message sent.</p><button id="restock-reminder" type="button">Prepare owner restock reminder</button><details id="supplier-demo-options"><summary id="supplier-demo-label">Optional fictional supplier examples</summary><p id="supplier-demo-disclaimer">These examples are fictional. No live supplier, delivery, price or availability is verified.</p><label for="supplier-area">Fictional shop delivery area</label><select id="supplier-area"><option value="">Choose demo area</option><option>Demo Market North</option><option>Demo Market South</option></select><button id="supplier-find" type="button">Find demo suppliers</button><p id="supplier-match-status" role="status"></p><ul id="supplier-matches"></ul></details></section>
+  <section id="settings-section" class="page-hidden" aria-label="Settings">
+    <h2 id="settings-title">Settings</h2>
+    <div class="settings-card ai-optin" id="ai-optin-box" aria-labelledby="ai-optin-title">
+      <h3 id="ai-optin-title">Optional Gemini understanding (trial)</h3>
+      <label class="ai-optin-row"><input type="checkbox" id="ai-optin"><span id="ai-optin-label">Use Gemini to help understand my note or question</span></label>
+      <p id="ai-optin-status" class="voice-tip" role="status"></p>
+      <h4 id="ai-optin-more">What is sent, and what is not</h4><ul id="ai-optin-points"></ul>
+    </div>
+    <div class="settings-card" id="voice-card">
+      <h3 id="voice-settings-title">Voice for answers</h3>
+      <details id="voice-options" open><summary>Voice options</summary><div id="voice-options-body"></div></details>
+      <p id="shop-voice-detail" class="voice-tip" role="status"></p>
+    </div>
+    <div class="settings-card" id="reset-card">
+      <h3 id="reset-title">Clear ledger and stock</h3><p id="reset-help"></p>
+      <button type="button" id="reset-open">Clear ledger and stock…</button>
+      <div id="reset-confirm-panel" class="reset-panel" role="alertdialog" aria-labelledby="reset-title" hidden>
+        <p id="reset-summary"></p><p id="reset-account-note" hidden></p>
+        <div class="reset-actions"><button type="button" id="reset-confirm">Yes, clear ledger and stock</button><button type="button" id="reset-cancel">Cancel</button></div>
+      </div>
+      <div id="reset-blocked-panel" class="reset-panel" role="alert" hidden>
+        <p id="reset-blocked-text"></p>
+        <div class="reset-actions"><button type="button" id="reset-open-reminders">Open Reminders</button><button type="button" id="reset-blocked-cancel">Cancel</button></div>
+      </div>
+      <p id="reset-result" role="status" hidden></p><p id="reset-account-status" role="status" hidden></p><button type="button" id="reset-retry" hidden>Retry upload</button>
+    </div>
+    <div class="settings-card"><h3 id="dictation-title">Speaking your entries</h3><p id="dictation-help"></p></div>
+    <div class="settings-card" id="about-card"><h3 id="about-title">About and open-source notices</h3><p id="about-help"></p><p id="about-licenses" class="license-links">Open-source components: <a href="licenses/espeak-GPL-3.txt">eSpeak GPLv3</a>, <a href="licenses/espeak-ng-1.49.1-source.tar.gz">eSpeak corresponding source</a>, <a href="licenses/tesseract-LICENSE.txt">Tesseract license</a>, <a href="licenses/supabase-LICENSE.txt">Supabase license</a>.</p></div>
+    <div class="settings-card"><h3 id="demo-title">Demo and privacy</h3><p id="demo-help"></p></div>
+  </section>
+  <section data-page="home" id="account-section"><details><summary id="acct-summary">Open account and backup</summary><h2 id="acct-title">Owner account sync</h2><p id="acct-help">Automatic account mode: on this device, start only after signing in. Your existing device records are backed up separately, not silently assigned to this account. Opening account mode restores that account, including an empty new shop.</p><button id="auto-enable" type="button">Open my shop account and automatic saving</button><button id="auto-export" type="button">Download my account backup</button><button id="auto-retry" type="button">Retry pending upload</button><p id="auto-status" role="status"></p><button id="auto-cloud-review" type="button">Review current cloud copy</button><button id="auto-import-review" type="button">Review pre-login device import</button><label>Choose a private account backup<input id="auto-backup-file" type="file" accept="application/json,.json"></label><button id="auto-backup-review" type="button">Review backup file restore</button><pre id="auto-import-preview" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><button id="auto-import-confirm" type="button" hidden>Confirm reviewed account restore / import</button><p>Hosted prototype account storage in Supabase Mumbai. Synthetic demo data only. Legacy upload/restore requires review. In automatic account mode, confirmed edits queue for upload and returning accounts restore their own saved copy. Free projects may pause after 7 inactive days. Optional one-time owner push is in test setup below; physical-phone delivery is unverified.</p><label>Account email<input id="account-name" type="email" autocomplete="username"></label><label>Password (at least 12 characters)<input id="account-password" type="password" autocomplete="current-password"></label><button id="account-create" type="button">Create demo account</button><button id="account-login" type="button">Sign in</button><button id="account-logout" type="button">Sign out</button><p id="account-status" role="status"></p><button id="account-upload" type="button">Review upload to account</button><button id="account-download" type="button">Review account restore</button><pre id="account-preview" style="white-space:pre-wrap"></pre><button id="account-apply" type="button" hidden>Confirm reviewed sync action</button><button id="account-cancel" type="button" hidden>Cancel sync action</button></details></section>
+</main>
+
+<footer id="storage-footer">
+  <p id="demo-storage-note">Fictional demo. Device records stay in this browser. Cloud backup exists only in a separately configured, signed-in shop account; refresh alone is not backup.</p>
+</footer>
+
+<script src="parser.js"></script>
+<script src="interpret.js"></script>
+<script src="question-intent.js"></script>
+<script src="stock-intent.js"></script>
+<script src="ledger.js"></script>
+<script src="app.js"></script>
+<script src="stock.js"></script>
+<script src="stock-ui.js"></script>
+<script src="shop.js"></script>
+<script src="shop-ui.js"></script>
+<script src="payment-reminders.js"></script>
+<script src="payment-reminders-ui.js"></script>
+<script src="browser-media.js"></script>
+<script src="photo-product.js"></script>
+<script src="photo-samples.js"></script>
+<script src="photo-ui.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="cloud-config.js"></script>
+<script src="snapshot.js"></script>
+<script src="cloud-ui.js"></script>
+<script src="account-merge.js"></script>
+<script src="account-state.js"></script>
+<script src="account-auto-ui.js"></script>
+<script src="push-ui.js"></script>
+<script src="interpret-optin-ui.js"></script>
+<script src="settings-ui.js"></script>
+<script src="reset-ui.js"></script>
+<script src="interface-ui.js"></script>
+<footer id="about-footer"><p><button type="button" id="about-link" data-screen="settings" data-keep-label="1">About, privacy and open-source notices</button></p></footer>
+<script src="language-ui.js"></script>
+<script src="status-lang.js"></script>
+<script src="plain-ui.js"></script>
+</body>
+</html>

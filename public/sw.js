@@ -1,0 +1,2 @@
+self.addEventListener('push',function(event){var d={};try{d=event.data.json();}catch(e){}event.waitUntil(self.registration.showNotification('BolKhata owner reminder',{body:'Your reviewed shop reminder is due. Open BolKhata to review and hear your summary.',tag:d.tag||'bolkhata-owner',data:{url:self.location.origin+'/'} }));});
+self.addEventListener('notificationclick',function(event){event.notification.close();event.waitUntil(clients.openWindow(self.location.origin+'/'));});

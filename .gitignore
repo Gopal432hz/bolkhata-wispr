@@ -1,0 +1,6 @@
+data/
+node_modules/
+*.log
+public/vendor/
+public/licenses/
+public/qa-hindi.png

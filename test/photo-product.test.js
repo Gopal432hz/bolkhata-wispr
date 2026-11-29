@@ -1,0 +1,4 @@
+const test=require('node:test'),a=require('node:assert/strict'),P=require('../public/photo-product.js');
+test('Lux screenshot title yields brand/type only, not variant or cart numbers',()=>{let d=P.suggest('Vv ORQNG\nLUK 4\nLux Natural Glow Soap Mega Pack\nSelect Unit\n3x150g 5x150g\n158 weap स85 F266 mrp स३45\nView cart\n4 items');a.equal(d.brand,'Lux');a.equal(d.item,'soap');a.equal(d.quantity,'1');a.equal(d.needsReview,true);a.equal(d.price,undefined);a.equal(d.pack,undefined);});
+test('unknown/ambiguous title leaves editable empty fields instead of invention',()=>{a.equal(P.suggest('LUX\n3x150g\nView cart').item,'');a.equal(P.suggest('Lux soap\nDove shampoo').brand,'');});
+test('generic adjectives cannot become brand',()=>{a.equal(P.suggest('Natural Soap').brand,'');a.equal(P.suggest('Parle-G Biscuits 200g').brand,'Parle-G');});

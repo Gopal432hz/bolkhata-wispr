@@ -1,0 +1,35 @@
+name: docker compose startup check
+on: [workflow_dispatch]
+jobs:
+  compose-up:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: domain and account security regressions
+        run: node --test test/*.test.js
+      - name: browser UI regression tests
+        run: |
+          npm install --prefix /tmp/bk-qa jsdom@26
+          NODE_PATH=/tmp/bk-qa/node_modules node --test qa/*.test.js
+      - name: clean-clone compose up, no extra steps
+        run: docker compose up -d --build --wait
+      - name: core assets and OCR languages available without keys
+        run: |
+          curl -fsS http://localhost:8080/ | grep -q "BolKhata"
+          for asset in language.js language-ui.js interface-ui.js app.js parser.js ledger.js stock.js stock-ui.js shop.js shop-ui.js account-auto-ui.js account-state.js account-merge.js photo-ui.js account-ui.js cloud-ui.js cloud-config.js snapshot.js browser-media.js push-ui.js sw.js manifest.webmanifest; do
+            curl -fsS "http://localhost:8080/$asset" -o "/tmp/$asset"
+            test -s "/tmp/$asset"
+          done
+          docker compose exec -T bolkhata tesseract --list-langs | grep -q hin
+          docker compose exec -T bolkhata tesseract --list-langs | grep -q eng
+      - name: bundled browser assets exist in clean image
+        run: |
+          for asset in vendor/supabase.js vendor/tesseract/tesseract.min.js vendor/tesseract/worker.min.js vendor/tesseract/lang/hin.traineddata.gz vendor/tesseract/lang/eng.traineddata.gz vendor/espeak/espeakng.js vendor/espeak/espeakng.worker.js vendor/espeak/espeakng.worker.data; do
+            curl -fsS "http://localhost:8080/$asset" -o /tmp/bk-asset
+            test -s /tmp/bk-asset
+          done
+      - name: served container end-to-end DOM smoke, not an audio test
+        run: NODE_PATH=/tmp/bk-qa/node_modules node qa/container-smoke.cjs
+      - name: compose down
+        if: always()
+        run: docker compose down
