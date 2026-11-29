@@ -9,18 +9,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify and extract reviewed clean source
         run: |
-          echo '5389b764643b2ec5476541787cf8afe6979ff34d5a134058d25bc64f2bfb6349  1-BolKhata-source.tar.gz' | sha256sum -c -
+          echo '46df7c4c8952edabc55ad1a579e93137bdd59c0acfeb4afa52055160ed6dcb16  2-BolKhata-judge-source.tar.gz' | sha256sum -c -
           mkdir /tmp/clean
-          tar -xzf 1-BolKhata-source.tar.gz -C /tmp/clean
+          tar -xzf 2-BolKhata-judge-source.tar.gz -C /tmp/clean
           test ! -e /tmp/clean/.git
           test -f /tmp/clean/LICENSE
-          python3 - <<'PYFIX'
-          from pathlib import Path
-          p=Path('/tmp/clean/qa/question-interpret.test.js')
-          s=p.read_text(); old='JSON.stringify(x.requests[0].body))'; new='JSON.stringify({kind:x.requests[0].body.kind,text:x.requests[0].body.text}))'
-          assert s.count(old)==1
-          p.write_text(s.replace(old,new))
-          PYFIX
           cp .github/workflows/initialize.yml /tmp/clean/.github/workflows/initialize.yml
       - name: Test exact clean tree
         run: |
@@ -36,9 +29,8 @@ jobs:
           docker compose down
       - name: Publish only clean files with no inherited ancestry
         run: |
-          git checkout --orphan clean-root
           git rm -rf .
           cp -a /tmp/clean/. .
           git add .
-          git -c user.name='BolKhata contributors' -c user.email='noreply@users.noreply.github.com' commit -m 'BolKhata GPL-3.0-or-later clean source release'
-          git push --force origin HEAD:main
+          git -c user.name='BolKhata contributors' -c user.email='noreply@users.noreply.github.com' commit -m 'Add isolated judge demo with bounded Gemini budget'
+          git push origin HEAD:main
